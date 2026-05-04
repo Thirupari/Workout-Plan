@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Elite Hypertrophy Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222222;
+    --accent: #e8ff00;
+    --accent2: #ff4d00;
+    --text: #f0f0f0;
+    --muted: #666;
+    --push: #ff4d00;
+    --pull: #00c2ff;
+    --legs: #a855f7;
+    --rest: #333;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 40px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(232,255,0,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: 'FORGE';
+    position: absolute;
+    bottom: -60px; right: -20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 300px;
+    color: rgba(255,255,255,0.02);
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -10px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 5px 12px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: 0.88;
+    letter-spacing: -2px;
+    margin-bottom: 32px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 500px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    max-width: 700px;
+  }
+
+  .profile-item {
+    background: var(--surface);
+    padding: 20px;
+  }
+
+  .profile-item .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .profile-item .value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .tab-btn {
+    padding: 16px 24px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* SECTIONS */
+  .section { display: none; padding: 40px; max-width: 1200px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* CYCLE OVERVIEW */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .cycle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 50px;
+  }
+
+  .day-card {
+    background: var(--surface);
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 3px solid transparent;
+  }
+
+  .day-card:hover { background: var(--surface2); }
+  .day-card.push { border-bottom-color: var(--push); }
+  .day-card.pull { border-bottom-color: var(--pull); }
+  .day-card.legs { border-bottom-color: var(--legs); }
+  .day-card.rest { border-bottom-color: var(--rest); opacity: 0.6; }
+  .day-card.abs { border-bottom-color: var(--accent); }
+
+  .day-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .day-card.push .day-name { color: var(--push); }
+  .day-card.pull .day-name { color: var(--pull); }
+  .day-card.legs .day-name { color: var(--legs); }
+  .day-card.abs .day-name { color: var(--accent); }
+
+  .day-muscles {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* WORKOUT DAYS */
+  .workout-section { margin-bottom: 60px; }
+
+  .day-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    margin-bottom: 6px;
+  }
+
+  .day-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 1px;
+  }
+
+  .day-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .push-tag { background: var(--push); color: #000; }
+  .pull-tag { background: var(--pull); color: #000; }
+  .legs-tag { background: var(--legs); color: #fff; }
+  .abs-tag { background: var(--accent); color: #000; }
+
+  .day-intro { color: var(--muted); font-size: 13px; margin-bottom: 24px; font-style: italic; }
+
+  .exercise-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .exercise-table thead tr {
+    background: var(--surface2);
+  }
+
+  .exercise-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exercise-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .exercise-table tbody tr {
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+
+  .exercise-table tbody tr:hover { background: var(--surface2); }
+
+  .ex-name {
+    font-weight: 500;
+    color: var(--text);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .ex-note {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .compound-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    padding: 2px 6px;
+    background: rgba(232,255,0,0.12);
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .sets-reps {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .rest-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .rir-badge {
+    font-size: 11px;
+    color: var(--accent2);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* TIPS */
+  .tips-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 20px 24px;
+    margin-top: 16px;
+    margin-bottom: 40px;
+  }
+
+  .tips-box h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .tips-box ul { list-style: none; }
+  .tips-box ul li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 4px 0;
+    padding-left: 14px;
+    position: relative;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+  .tips-box ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  /* PROGRESSIVE OVERLOAD */
+  .overload-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .week-card {
+    background: var(--surface);
+    padding: 28px 24px;
+  }
+
+  .week-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .week-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .week-spec {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #ccc;
+    font-weight: 300;
+  }
+
+  .week-spec strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .week-focus {
+    margin-top: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    text-transform: uppercase;
+  }
+
+  /* DIET */
+  .macro-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .macro-card {
+    background: var(--surface);
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .macro-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .macro-unit {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    margin-bottom: 6px;
+  }
+
+  .macro-name {
+    font-size: 12px;
+    color: #999;
+    font-weight: 300;
+  }
+
+  .meal-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 1px;
+  }
+
+  .meal-block h4 {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .meal-block p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* FORM TIPS */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .form-card {
+    background: var(--surface);
+    padding: 28px;
+  }
+
+  .form-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .mistake { color: var(--accent2); font-size: 12px; margin-bottom: 4px; font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 1px; }
+  .fix { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.6; margin-bottom: 14px; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 40px 20px; }
+    .section { padding: 24px 16px; }
+    .macro-row { grid-template-columns: repeat(2, 1fr); }
+    .exercise-table { font-size: 11px; }
+    .exercise-table th, .exercise-table td { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="badge">8–12 Week Hypertrophy Program</div>
+  <h1>FORGE<br><span>YOUR</span><br>PHYSIQUE</h1>
+  <p class="hero-sub">A science-driven push–pull–legs cycle engineered for lean muscle gain, aesthetic definition, and sustainable progressive overload.</p>
+  <div class="profile-grid">
+    <div class="profile-item">
+      <div class="label">Height</div>
+      <div class="value">5.5 ft</div>
+    </div>
+    <div class="profile-item">
+      <div class="label">Weight</div>
+      <div class="value">59 kg</div>
+    </div>
+    <div class="profile-item">
+      <div class="label">Level</div>
+      <div class="value">BEG–INT</div>
+    </div>
+    <div class="profile-item">
+      <div class="label">Goal</div>
+      <div class="value">LEAN BULK</div>
+    </div>
+    <div class="profile-item">
+      <div class="label">Frequency</div>
+      <div class="value">6–7 Days</div>
+    </div>
+    <div class="profile-item">
+      <div class="label">Split</div>
+      <div class="value">PPL+</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+  <button class="tab-btn" onclick="showTab('push')">Push Days</button>
+  <button class="tab-btn" onclick="showTab('pull')">Pull Days</button>
+  <button class="tab-btn" onclick="showTab('legs')">Legs Days</button>
+  <button class="tab-btn" onclick="showTab('abs')">Abs & Core</button>
+  <button class="tab-btn" onclick="showTab('overload')">Progression</button>
+  <button class="tab-btn" onclick="showTab('diet')">Nutrition</button>
+  <button class="tab-btn" onclick="showTab('form')">Form Tips</button>
+</div>
+
+<!-- OVERVIEW -->
+<div id="overview" class="section active">
+  <div class="section-title">7-Day Repeating Cycle</div>
+  <p class="section-desc">Each muscle group is trained 2× per cycle. Arms receive indirect volume through push/pull and direct work on day 6. Abs are trained 3–4× per week.</p>
+
+  <div class="cycle-grid">
+    <div class="day-card push">
+      <div class="day-num">Day 01</div>
+      <div class="day-name">PUSH A</div>
+      <div class="day-muscles">Chest (flat focus)<br>Front & Side Delts<br>Triceps</div>
+    </div>
+    <div class="day-card pull">
+      <div class="day-num">Day 02</div>
+      <div class="day-name">PULL A</div>
+      <div class="day-muscles">Back (width focus)<br>Rear Delts<br>Biceps</div>
+    </div>
+    <div class="day-card legs">
+      <div class="day-num">Day 03</div>
+      <div class="day-name">LEGS A</div>
+      <div class="day-muscles">Quads (dominant)<br>Hamstrings<br>Glutes, Calves</div>
+    </div>
+    <div class="day-card push">
+      <div class="day-num">Day 04</div>
+      <div class="day-name">PUSH B</div>
+      <div class="day-muscles">Chest (incline focus)<br>Side & Rear Delts<br>Triceps</div>
+    </div>
+    <div class="day-card pull">
+      <div class="day-num">Day 05</div>
+      <div class="day-name">PULL B</div>
+      <div class="day-muscles">Back (thickness focus)<br>Rear Delts<br>Biceps</div>
+    </div>
+    <div class="day-card abs">
+      <div class="day-num">Day 06</div>
+      <div class="day-name">ARMS + ABS</div>
+      <div class="day-muscles">Biceps (direct)<br>Triceps (direct)<br>Core / Weak Points</div>
+    </div>
+    <div class="day-card legs">
+      <div class="day-num">Day 07</div>
+      <div class="day-name">LEGS B</div>
+      <div class="day-muscles">Hams (dominant)<br>Glutes<br>Quads, Calves</div>
+    </div>
+  </div>
+
+  <div class="tips-box">
+    <h4>Program Philosophy</h4>
+    <ul>
+      <li>Hypertrophy rep range: <strong>6–12 reps</strong>. Strength primers: <strong>4–6 reps</strong> for main compounds on weeks 3–4.</li>
+      <li>Every set should end 1–2 reps from failure (RIR 1–2). Grind mentality = injury risk. Controlled effort = growth.</li>
+      <li>Compound movements first when your CNS is fresh. Isolation work follows to finish the muscle.</li>
+      <li>Rest 90–120s for compounds, 45–75s for isolation. Shorter rest = more metabolic stress = more pump and growth signal.</li>
+      <li>If training 6 days, take Day 7 as rest. If training 7 days, rotate the rest day to the following week.</li>
+      <li>Warm-up: 5 min cardio + 2 ramp-up sets (50%, 70% of working weight) before every main compound lift.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PUSH DAYS -->
+<div id="push" class="section">
+  <div class="section-title">Push Days</div>
+  <p class="section-desc">Chest, Shoulders, Triceps — trained 2× per cycle with exercise rotation for balanced development.</p>
+
+  <!-- PUSH A -->
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>PUSH A — Flat Chest Focus</h2>
+      <span class="day-tag push-tag">Day 1</span>
+    </div>
+    <div class="day-intro">Prioritize horizontal pressing strength. This is your primary chest development session.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Barbell Bench Press <span class="compound-badge">Compound</span></span><span class="ex-note">Tuck elbows ~60°, touch chest, drive through heels</span></td>
+          <td class="sets-reps">4 × 6–8</td>
+          <td class="rest-time">2 min</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Incline Dumbbell Press <span class="compound-badge">Compound</span></span><span class="ex-note">30–45° angle, control the eccentric (3 sec down)</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Cable Fly (Low-to-High)</span><span class="ex-note">Feel the pec stretch at full extension. Slight elbow bend</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Seated DB Shoulder Press <span class="compound-badge">Compound</span></span><span class="ex-note">Don't lock out at top. Keep tension on delts throughout</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Lateral Raises (Cable or DB)</span><span class="ex-note">Lead with elbows, slight forward lean. Don't shrug</span></td>
+          <td class="sets-reps">4 × 15–20</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">Overhead Tricep Extension (Cable)</span><span class="ex-note">Full stretch at bottom. Long head emphasis</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><span class="ex-name">Tricep Pushdown (Rope)</span><span class="ex-note">Flare hands at bottom for lateral head contraction</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PUSH B -->
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>PUSH B — Incline & Delt Focus</h2>
+      <span class="day-tag push-tag">Day 4</span>
+    </div>
+    <div class="day-intro">Shift emphasis to upper chest and shoulder thickness. Slightly higher rep ranges for delt volume.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Incline Barbell Press <span class="compound-badge">Compound</span></span><span class="ex-note">30–45° incline. Grip slightly narrower than flat bench</span></td>
+          <td class="sets-reps">4 × 6–8</td>
+          <td class="rest-time">2 min</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Flat DB Press <span class="compound-badge">Compound</span></span><span class="ex-note">Get a bigger ROM than barbell. Rotate wrists naturally</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Pec Deck / Machine Fly</span><span class="ex-note">Pause 1 sec at peak contraction. Great mind-muscle tool</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">DB Arnold Press</span><span class="ex-note">Rotate from neutral to pronated. Hits all 3 delt heads</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Lateral Raises (Machine)</span><span class="ex-note">Use machine for better constant tension. Higher rep range</span></td>
+          <td class="sets-reps">3 × 15–20</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">Close-Grip Bench Press <span class="compound-badge">Compound</span></span><span class="ex-note">Hands shoulder-width. Elbows tight to body</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><span class="ex-name">Skullcrushers (EZ Bar)</span><span class="ex-note">Lower to forehead. Full extension. Don't hyperextend elbows</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tips-box">
+    <h4>Push Day Tips</h4>
+    <ul>
+      <li>On bench: scapulae retracted and depressed (pull shoulders into back pockets). This protects shoulders and maximizes chest engagement.</li>
+      <li>Lateral raises: the "dirty" technique (slight swing) is fine for the last 2–3 reps. Pure strict form = too light for hypertrophy stimulus.</li>
+      <li>Don't skip tricep work — they make up 2/3 of your arm size. Overhead extension is non-negotiable for long head development.</li>
+      <li>Chest is fully stretched when the humerus is slightly behind torso plane. Don't stop ROM short to "feel the pump." That's ego, not hypertrophy.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- PULL DAYS -->
+<div id="pull" class="section">
+  <div class="section-title">Pull Days</div>
+  <p class="section-desc">Back, Rear Delts, Biceps — width on Pull A, thickness on Pull B.</p>
+
+  <!-- PULL A -->
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>PULL A — Width & V-Taper Focus</h2>
+      <span class="day-tag pull-tag">Day 2</span>
+    </div>
+    <div class="day-intro">Lat width creates the V-taper. Prioritize vertical pulling patterns and full lat stretch.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr><th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Pull-Ups or Lat Pulldown <span class="compound-badge">Compound</span></span><span class="ex-note">Wide grip. Think "elbows to hips." Hang fully at top</span></td>
+          <td class="sets-reps">4 × 6–10</td>
+          <td class="rest-time">2 min</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Seated Cable Row (Wide Grip)</span><span class="ex-note">Lean slightly forward at stretch, upright at contraction</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Single-Arm DB Row <span class="compound-badge">Compound</span></span><span class="ex-note">Allow shoulder to protract at bottom. Full ROM matters</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Straight-Arm Lat Pulldown (Cable)</span><span class="ex-note">Isolation: elbows locked, pure lat contraction</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Rear Delt Fly (Machine or Cable)</span><span class="ex-note">Arms parallel to floor. Squeeze rear delts, not traps</span></td>
+          <td class="sets-reps">3 × 15–20</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">Incline DB Curl (Biceps)</span><span class="ex-note">Long head stretch. Supinate at top. No swinging</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><span class="ex-name">Hammer Curl (Alternating)</span><span class="ex-note">Brachialis + brachioradialis = arm thickness</span></td>
+          <td class="sets-reps">2 × 12–15</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PULL B -->
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>PULL B — Thickness & Mid-Back Focus</h2>
+      <span class="day-tag pull-tag">Day 5</span>
+    </div>
+    <div class="day-intro">Rhomboids, traps, and mid-back density. Heavier horizontal pulling patterns take priority.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr><th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Barbell Row (Pendlay or Bent Over) <span class="compound-badge">Compound</span></span><span class="ex-note">Bar touches lower chest/upper abdomen. Keep back flat</span></td>
+          <td class="sets-reps">4 × 6–8</td>
+          <td class="rest-time">2 min</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Chest-Supported Row (Machine/DB) <span class="compound-badge">Compound</span></span><span class="ex-note">Eliminates lower back fatigue. Lets you push row intensity</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Neutral-Grip Lat Pulldown</span><span class="ex-note">Supinated grip engages more bicep + inner lat</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Face Pulls (Cable)</span><span class="ex-note">Rope to forehead, external rotation. Rear delt + rotator cuff health</span></td>
+          <td class="sets-reps">4 × 15–20</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Barbell or DB Shrug</span><span class="ex-note">Full elevation, 1-sec hold at top. Don't roll shoulders</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">EZ Bar Curl <span class="compound-badge">Compound</span></span><span class="ex-note">Wrists slightly supinated. No elbow drift. Full extension</span></td>
+          <td class="sets-reps">3 × 8–10</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><span class="ex-name">Cable Curl (Single Arm)</span><span class="ex-note">Constant tension. Great for peak contraction</span></td>
+          <td class="sets-reps">2 × 12–15</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tips-box">
+    <h4>Pull Day Tips</h4>
+    <ul>
+      <li>On rows: think "elbow to hip pocket," not "hand to chest." The lat drives the movement, not the arm.</li>
+      <li>Face pulls 4× per week are not optional — they counteract all the internal rotation from pressing and keep your shoulders healthy long-term.</li>
+      <li>Bicep volume is capped at 10–14 sets/week. They're getting indirect work on every pull. Over-training them causes elbow tendinopathy.</li>
+      <li>At the top of pull-ups/pulldowns, DO NOT let your shoulders shrug up. Depress your scapulae first, then pull.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- LEGS DAYS -->
+<div id="legs" class="section">
+  <div class="section-title">Legs Days</div>
+  <p class="section-desc">Quads, Hamstrings, Glutes, Calves — quad-dominant on Legs A, posterior chain on Legs B.</p>
+
+  <!-- LEGS A -->
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>LEGS A — Quad Dominant</h2>
+      <span class="day-tag legs-tag">Day 3</span>
+    </div>
+    <div class="day-intro">Squats first when legs are fresh. Knee-over-toe squatting = full quad activation. Don't fear depth.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr><th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Barbell Back Squat <span class="compound-badge">Compound</span></span><span class="ex-note">High bar. Depth to parallel or below. Brace hard</span></td>
+          <td class="sets-reps">4 × 5–8</td>
+          <td class="rest-time">2.5 min</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Leg Press <span class="compound-badge">Compound</span></span><span class="ex-note">Feet shoulder-width, mid-plate. Go deep without rounding pelvis</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">2 min</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Hack Squat or Bulgarian Split Squat</span><span class="ex-note">Unilateral = balanced development. Front leg does the work</span></td>
+          <td class="sets-reps">3 × 10–12 /leg</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Leg Extension (Machine)</span><span class="ex-note">Pure quad isolation. Pause 1s at top. Control descent</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Romanian Deadlift (Light)</span><span class="ex-note">Hip hinge. Hamstring warm-up for Legs B. Soft knees</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">2</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">Standing Calf Raise</span><span class="ex-note">Full stretch at bottom. Pause 1s. Slow up, slower down</span></td>
+          <td class="sets-reps">4 × 15–20</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- LEGS B -->
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>LEGS B — Posterior Chain Focus</h2>
+      <span class="day-tag legs-tag">Day 7</span>
+    </div>
+    <div class="day-intro">Hamstrings, glutes, and hip hinge patterns. This session builds the aesthetic "glute-ham tie-in" that makes legs look complete.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr><th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Romanian Deadlift <span class="compound-badge">Compound</span></span><span class="ex-note">Feel the hamstring stretch. Bar stays close to legs. Hip hinge, not squat</span></td>
+          <td class="sets-reps">4 × 6–8</td>
+          <td class="rest-time">2.5 min</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Hip Thrust (Barbell) <span class="compound-badge">Compound</span></span><span class="ex-note">Full glute extension at top. Don't hyperextend lumbar</span></td>
+          <td class="sets-reps">4 × 8–12</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Lying Leg Curl (Machine)</span><span class="ex-note">Plantarflex feet (toes down) = more bicep femoris</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Sumo Deadlift or Stiff-Leg DL <span class="compound-badge">Compound</span></span><span class="ex-note">Wide stance targets inner hams and glutes more directly</span></td>
+          <td class="sets-reps">3 × 6–8</td>
+          <td class="rest-time">2 min</td>
+          <td class="rir-badge">2</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Leg Press (Feet High)</span><span class="ex-note">High foot placement shifts load to hams and glutes</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">90s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">Seated Calf Raise</span><span class="ex-note">Targets soleus. Full ROM. Heavy with slow tempo</span></td>
+          <td class="sets-reps">4 × 12–15</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tips-box">
+    <h4>Legs Day Tips</h4>
+    <ul>
+      <li>Squat depth below parallel is non-negotiable for full quad and glute development. If you can't go deep, it's a mobility issue — work on it, not around it.</li>
+      <li>RDLs: feel the hamstring pull when you're at about shin-level. If you don't feel a stretch, you're squatting the weight, not hinging.</li>
+      <li>Hip thrusts: the mind-muscle connection here is huge. Squeeze glutes at the top. Don't rush the rep.</li>
+      <li>Calves respond to high volume and full ROM. Bouncing at the bottom = wasted set. Always pause in the stretched position.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ABS & ARMS -->
+<div id="abs" class="section">
+  <div class="section-title">Arms + Abs + Core</div>
+  <p class="section-desc">Day 6 direct arm work + core session. Additionally, perform the core finisher after Push A and Pull A.</p>
+
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>DAY 6 — Arms & Core</h2>
+      <span class="day-tag abs-tag">Day 6</span>
+    </div>
+    <div class="day-intro">Arms are already pre-fatigued from push/pull work this cycle. Keep volume moderate and focus on contraction quality.</div>
+    <table class="exercise-table">
+      <thead>
+        <tr><th>#</th><th>Exercise</th><th>Sets × Reps</th><th>Rest</th><th>RIR</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Preacher Curl (EZ Bar or Machine)</span><span class="ex-note">Eliminates shoulder compensation. Pure bicep isolation</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Cable Curl (Both Arms)</span><span class="ex-note">Constant tension. Supinate fully at top</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Concentration Curl</span><span class="ex-note">Peak contraction king. Slow, deliberate reps only</span></td>
+          <td class="sets-reps">2 × 12–15 /arm</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Dips (Tricep-focus) or Machine Dip</span><span class="ex-note">Upright torso, elbows close = tricep emphasis</span></td>
+          <td class="sets-reps">3 × 8–12</td>
+          <td class="rest-time">75s</td>
+          <td class="rir-badge">1–2</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><span class="ex-name">Overhead Cable Tricep Extension</span><span class="ex-note">Long head stretch. Keep elbows pointed forward</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">60s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><span class="ex-name">Tricep Kickback (Cable or DB)</span><span class="ex-note">Full extension, 1-sec hold. Lateral head detail work</span></td>
+          <td class="sets-reps">2 × 15–20</td>
+          <td class="rest-time">45s</td>
+          <td class="rir-badge">1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="workout-section">
+    <div class="day-header">
+      <h2>ABS — 3× per Week Finisher</h2>
+      <span class="day-tag abs-tag">After Push A / Pull A / Arms Day</span>
+    </div>
+    <table class="exercise-table">
+      <thead>
+        <tr><th>#</th><th>Exercise</th><th>Sets × Reps / Time</th><th>Rest</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><span class="ex-name">Cable Crunch</span><span class="ex-note">Weighted abs = visible abs. Treat abs like any other muscle</span></td>
+          <td class="sets-reps">3 × 12–15</td>
+          <td class="rest-time">45s</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><span class="ex-name">Hanging Leg Raise or Ab Wheel</span><span class="ex-note">Control the eccentric. Don't swing. Works rectus and hip flexors</span></td>
+          <td class="sets-reps">3 × 10–12</td>
+          <td class="rest-time">60s</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><span class="ex-name">Plank (Dead Bug variation)</span><span class="ex-note">Anti-extension core stability. Better than regular plank for function</span></td>
+          <td class="sets-reps">3 × 30–45s</td>
+          <td class="rest-time">30s</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><span class="ex-name">Russian Twist (Weighted)</span><span class="ex-note">Oblique definition. Use 5–10kg plate. Control rotation</span></td>
+          <td class="sets-reps">2 × 20 reps</td>
+          <td class="rest-time">30s</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- PROGRESSIVE OVERLOAD -->
+<div id="overload" class="section">
+  <div class="section-title">Progressive Overload</div>
+  <p class="section-desc">The single most important driver of muscle growth. Without systematic overload, your body has no reason to change.</p>
+
+  <div class="overload-grid">
+    <div class="week-card">
+      <div class="week-num">01</div>
+      <div class="week-label">Accumulation</div>
+      <div class="week-spec">
+        <strong>Goal:</strong> Find working weights<br>
+        <strong>Sets:</strong> 3 per exercise<br>
+        <strong>Reps:</strong> Top of range (10–12 for hypertrophy)<br>
+        <strong>Intensity:</strong> ~60–65% 1RM<br>
+        <strong>Compounds:</strong> 6–8 reps
+      </div>
+      <div class="week-focus">⚡ Learn the movements</div>
+    </div>
+    <div class="week-card">
+      <div class="week-num">02</div>
+      <div class="week-label">Volume Load</div>
+      <div class="week-spec">
+        <strong>Goal:</strong> Add 1 set to main lifts<br>
+        <strong>Sets:</strong> 4 on compounds, 3 on isolation<br>
+        <strong>Reps:</strong> Same range, +2.5kg on compounds<br>
+        <strong>Intensity:</strong> ~65–70% 1RM<br>
+        <strong>Focus:</strong> Hit every rep clean
+      </div>
+      <div class="week-focus">⚡ Build the habit</div>
+    </div>
+    <div class="week-card">
+      <div class="week-num">03</div>
+      <div class="week-label">Intensification</div>
+      <div class="week-spec">
+        <strong>Goal:</strong> Push closer to failure<br>
+        <strong>Sets:</strong> Same as Week 2<br>
+        <strong>Reps:</strong> Bottom of range (6–8 on compounds)<br>
+        <strong>Intensity:</strong> ~70–75% 1RM<br>
+        <strong>RIR:</strong> 0–1 on last set
+      </div>
+      <div class="week-focus">⚡ Test your limits</div>
+    </div>
+    <div class="week-card">
+      <div class="week-num">04</div>
+      <div class="week-label">Deload / Reset</div>
+      <div class="week-spec">
+        <strong>Goal:</strong> Recover & consolidate<br>
+        <strong>Sets:</strong> Drop to 2–3 per exercise<br>
+        <strong>Reps:</strong> Same weight, fewer sets<br>
+        <strong>Intensity:</strong> ~50–60% 1RM<br>
+        <strong>Skip:</strong> Failure training entirely
+      </div>
+      <div class="week-focus">⚡ Supercompensation</div>
+    </div>
+  </div>
+
+  <div class="tips-box">
+    <h4>Overload Rules</h4>
+    <ul>
+      <li><strong>Double Progression:</strong> First increase reps to top of range (e.g., 3×12). Then add weight and drop back to 3×8. Repeat.</li>
+      <li><strong>Compound lifts:</strong> Add 2.5kg per side when you hit top of rep range for 2 consecutive sessions.</li>
+      <li><strong>Isolation:</strong> Add smallest available increment (1.25kg or use microplates). Don't ego-lift isolations — form breaks first.</li>
+      <li><strong>Rotate exercises every 4-week block:</strong> e.g., swap Barbell Bench → DB Bench → Cable Press. Keeps joints fresh, hits different fiber angles.</li>
+      <li><strong>Track everything:</strong> Use a notebook or app. If you don't track weight/reps, you're guessing, not progressing.</li>
+      <li><strong>Deloads are not optional:</strong> At 59kg bodyweight, your connective tissue needs recovery even if your muscles feel fine after 3 hard weeks.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DIET -->
+<div id="diet" class="section">
+  <div class="section-title">Lean Bulk Nutrition</div>
+  <p class="section-desc">At 59kg, you need a mild caloric surplus with high protein to build muscle without excessive fat gain.</p>
+
+  <div class="macro-row">
+    <div class="macro-card">
+      <div class="macro-val">2,450</div>
+      <div class="macro-unit">kcal / day</div>
+      <div class="macro-name">Daily Target<br>(~300 kcal surplus)</div>
+    </div>
+    <div class="macro-card">
+      <div class="macro-val">165</div>
+      <div class="macro-unit">g protein</div>
+      <div class="macro-name">~2.8g per kg BW<br>Priority #1</div>
+    </div>
+    <div class="macro-card">
+      <div class="macro-val">290</div>
+      <div class="macro-unit">g carbs</div>
+      <div class="macro-name">Performance fuel<br>Pre/post workout</div>
+    </div>
+    <div class="macro-card">
+      <div class="macro-val">65</div>
+      <div class="macro-unit">g fats</div>
+      <div class="macro-name">Hormonal health<br>Don't go below 50g</div>
+    </div>
+  </div>
+
+  <div class="meal-block">
+    <h4>Meal 1 — Pre-Workout (7–8 AM)</h4>
+    <p>4–5 whole eggs + 80g oats + banana. ~650 kcal | 40g protein | 70g carbs. Eat 60–90 min before training. If training early, a lighter option: protein shake + banana works.</p>
+  </div>
+  <div class="meal-block">
+    <h4>Meal 2 — Post-Workout (within 60 min)</h4>
+    <p>150g chicken breast + 200g cooked rice + salad + drizzle of olive oil. ~600 kcal | 45g protein | 65g carbs. This is your most anabolic meal window — don't miss it.</p>
+  </div>
+  <div class="meal-block">
+    <h4>Meal 3 — Midday</h4>
+    <p>150g lean beef or paneer + 2 chapatis or 150g sweet potato + vegetables. ~500 kcal | 35g protein | 45g carbs. Add healthy fats here: a handful of mixed nuts or avocado.</p>
+  </div>
+  <div class="meal-block">
+    <h4>Meal 4 — Afternoon Snack</h4>
+    <p>Greek yogurt (200g) + fruit + 30g mixed nuts OR protein shake + rice cakes. ~350 kcal | 25g protein. Keeps amino acids elevated between main meals.</p>
+  </div>
+  <div class="meal-block">
+    <h4>Meal 5 — Dinner</h4>
+    <p>200g fish (salmon/tuna) or chicken + mixed vegetables + 100g cooked lentils. ~450 kcal | 45g protein | 25g carbs. Reduce carbs slightly in the evening if fat gain is a concern.</p>
+  </div>
+  <div class="meal-block">
+    <h4>Meal 6 — Before Bed (Optional)</h4>
+    <p>200g cottage cheese or casein shake. ~200 kcal | 25g protein. Slow-digesting casein protein protects muscle during the overnight fast.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="tips-box">
+    <h4>Nutrition Rules</h4>
+    <ul>
+      <li><strong>Protein is non-negotiable.</strong> 165g daily minimum. Missed protein = missed muscle. Everything else is secondary.</li>
+      <li><strong>Gain rate:</strong> Target 0.5–1kg per month. Faster = mostly fat. If you're gaining more than 1.5kg/month, drop 150 kcal.</li>
+      <li><strong>Hydration:</strong> 3–4 liters water daily. Dehydration kills performance and is mistaken for hunger constantly.</li>
+      <li><strong>Creatine:</strong> 5g/day monohydrate. The single most studied and effective legal supplement. Non-responders are rare.</li>
+      <li><strong>Sleep:</strong> 7–9 hours. Testosterone, GH, and recovery are maximized in deep sleep. No supplement replaces this.</li>
+      <li><strong>Training days vs rest days:</strong> On rest days, drop carbs by ~50–80g (less activity = less fuel needed). Keep protein the same.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- FORM TIPS -->
+<div id="form" class="section">
+  <div class="section-title">Form & Common Mistakes</div>
+  <p class="section-desc">Most beginners leave gains on the table through avoidable form errors. These fixes will immediately improve your results.</p>
+
+  <div class="form-grid">
+    <div class="form-card">
+      <h3>Bench Press</h3>
+      <div class="mistake">✗ Bouncing Bar Off Chest</div>
+      <div class="fix">Touch lightly, 1-second pause. Use the chest stretch to generate force — not momentum. Bouncing bypasses the most growth-productive ROM.</div>
+      <div class="mistake">✗ Flared Elbows (90°)</div>
+      <div class="fix">Tuck elbows to ~60–70° from your torso. This positions the shoulder in external rotation and dramatically reduces injury risk while increasing pec engagement.</div>
+      <div class="mistake">✗ Wrist Breakdown</div>
+      <div class="fix">Bar should sit in the heel of the palm, wrist straight. A cocked wrist = energy leak and wrist pain over time. Use wrist wraps if needed.</div>
+    </div>
+    <div class="form-card">
+      <h3>Squat</h3>
+      <div class="mistake">✗ Knee Cave (Valgus Collapse)</div>
+      <div class="fix">Push knees out in line with toes throughout the descent and ascent. Knee cave usually means weak glute med or tight adductors — address both.</div>
+      <div class="mistake">✗ Good Morning Squat</div>
+      <div class="fix">Bar moves up AND forward out of the hole. Fix: keep chest up, brace harder, consider a high bar position or heel elevation to improve leverages.</div>
+      <div class="mistake">✗ Shallow Depth</div>
+      <div class="fix">Half squats = half quads. Work ankle/hip mobility. Use heel elevation temporarily to learn depth while mobility improves.</div>
+    </div>
+    <div class="form-card">
+      <h3>Romanian Deadlift</h3>
+      <div class="mistake">✗ Rounding Lower Back</div>
+      <div class="fix">Neutral spine throughout. Take a big breath, brace your core like you're about to take a punch, and hold it during the rep. Ribcage down, not flared.</div>
+      <div class="mistake">✗ Squatting the Weight</div>
+      <div class="fix">RDL is a hip HINGE, not a squat. Knees soft (15–20° bend), push hips back to the wall behind you. You should feel hamstrings pulling, not quads.</div>
+    </div>
+    <div class="form-card">
+      <h3>Rows</h3>
+      <div class="mistake">✗ Using Momentum / Jerking</div>
+      <div class="fix">Controlled 2-second pull, 2-second return. If you're swinging bodyweight, the weight is too heavy. Your lats aren't growing — your ego is.</div>
+      <div class="mistake">✗ Thinking It's an Arm Exercise</div>
+      <div class="fix">Initiate rows by depressing and retracting your shoulder blade FIRST. Then pull the elbow. If you feel it only in your bicep, you're arm-rowing.</div>
+    </div>
+    <div class="form-card">
+      <h3>Overhead Press</h3>
+      <div class="mistake">✗ Excessive Forward Lean</div>
+      <div class="fix">Flared ribs and excessive lumbar arch shifts load to upper chest, not delts. Core tight, ribs down, press in a vertical line over the mid-foot.</div>
+      <div class="mistake">✗ Bar Path Forward</div>
+      <div class="fix">The bar should travel in a near-vertical line. Tuck chin as bar passes face, let it travel slightly back at lockout to be over the spine.</div>
+    </div>
+    <div class="form-card">
+      <h3>Intensity Tips</h3>
+      <div class="mistake">→ Mind-Muscle Connection</div>
+      <div class="fix">Studies show visualizing the muscle working increases EMG activation by 20–30%. Before each set, feel the target muscle with your hand, then squeeze it without weight. Then load it.</div>
+      <div class="mistake">→ Tempo Training</div>
+      <div class="fix">Try 3–0–1 tempo (3s eccentric, no pause, 1s concentric) on isolation exercises in weeks 1–2. This teaches control and builds the neural pathway before adding load.</div>
+      <div class="mistake">→ Warm-Up Sets</div>
+      <div class="fix">Always: 1 set at 50%, 1 set at 70–75% of working weight before your first working set. Cold muscles = missed reps and injury risk. 5 min cardio before that.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 10, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
